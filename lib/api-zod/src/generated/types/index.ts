@@ -6,4 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./billRecord";
+export * from "./errorResponse";
+export * from "./extractBillBody";
+export * from "./extractedBillData";
+export * from "./generateExcel200";
 export * from "./healthStatus";

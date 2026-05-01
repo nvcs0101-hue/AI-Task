@@ -8,3 +8,127 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface ExtractedBillData {
+  /**
+   * Customer name from bill
+   * @nullable
+   */
+  customerName?: string | null;
+  /**
+   * Consumer/account number
+   * @nullable
+   */
+  consumerNumber?: string | null;
+  /**
+   * Service address
+   * @nullable
+   */
+  address?: string | null;
+  /**
+   * Meter number
+   * @nullable
+   */
+  meterNumber?: string | null;
+  /**
+   * Billing month/period (e.g. "March 2025")
+   * @nullable
+   */
+  billingMonth?: string | null;
+  /**
+   * Total units (kWh) consumed in billing period
+   * @nullable
+   */
+  unitsConsumed?: number | null;
+  /**
+   * Sanctioned/connected load in kW
+   * @nullable
+   */
+  connectedLoad?: number | null;
+  /**
+   * Tariff category (e.g. LT-II Residential, LT-III Commercial)
+   * @nullable
+   */
+  tariffCategory?: string | null;
+  /**
+   * Total bill amount in INR
+   * @nullable
+   */
+  billAmount?: number | null;
+  /**
+   * Effective rate per unit in INR
+   * @nullable
+   */
+  ratePerUnit?: number | null;
+  /**
+   * Number of days in billing period
+   * @nullable
+   */
+  numberOfDays?: number | null;
+  /**
+   * Peak hour units consumed (if applicable)
+   * @nullable
+   */
+  peakUnits?: number | null;
+  /**
+   * Off-peak units consumed (if applicable)
+   * @nullable
+   */
+  offPeakUnits?: number | null;
+  /**
+   * Electricity distribution company (e.g. MSEDCL)
+   * @nullable
+   */
+  discom?: string | null;
+  /**
+   * State (e.g. Maharashtra)
+   * @nullable
+   */
+  state?: string | null;
+  /**
+   * Any additional notes or observations from the AI
+   * @nullable
+   */
+  notes?: string | null;
+}
+
+export interface BillRecord {
+  id: number;
+  /** @nullable */
+  customerName?: string | null;
+  /** @nullable */
+  consumerNumber?: string | null;
+  /** @nullable */
+  billingMonth?: string | null;
+  /** @nullable */
+  unitsConsumed?: number | null;
+  /** @nullable */
+  connectedLoad?: number | null;
+  /** @nullable */
+  billAmount?: number | null;
+  /**
+   * Recommended solar system size in kW
+   * @nullable
+   */
+  recommendedSystemSize?: number | null;
+  /**
+   * Estimated annual savings in INR
+   * @nullable
+   */
+  estimatedAnnualSavings?: number | null;
+  /** ISO timestamp of when the record was created */
+  createdAt: string;
+}
+
+export type ExtractBillBody = {
+  /** Name of the uploaded file (for reference) */
+  fileName?: string;
+};
+
+export type GenerateExcel200 = {
+  downloadUrl: string;
+};

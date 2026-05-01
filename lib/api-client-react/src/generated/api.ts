@@ -5,18 +5,28 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  BillRecord,
+  ErrorResponse,
+  ExtractBillBody,
+  ExtractedBillData,
+  GenerateExcel200,
+  HealthStatus,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +102,256 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Upload a PDF or image of an electricity bill and get structured data extracted by AI (multipart/form-data with file field)
+ * @summary Extract data from electricity bill
+ */
+export const getExtractBillUrl = () => {
+  return `/api/solar/extract-bill`;
+};
+
+export const extractBill = async (
+  extractBillBody: ExtractBillBody,
+  options?: RequestInit,
+): Promise<ExtractedBillData> => {
+  return customFetch<ExtractedBillData>(getExtractBillUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(extractBillBody),
+  });
+};
+
+export const getExtractBillMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof extractBill>>,
+    TError,
+    { data: BodyType<ExtractBillBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof extractBill>>,
+  TError,
+  { data: BodyType<ExtractBillBody> },
+  TContext
+> => {
+  const mutationKey = ["extractBill"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof extractBill>>,
+    { data: BodyType<ExtractBillBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return extractBill(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ExtractBillMutationResult = NonNullable<
+  Awaited<ReturnType<typeof extractBill>>
+>;
+export type ExtractBillMutationBody = BodyType<ExtractBillBody>;
+export type ExtractBillMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Extract data from electricity bill
+ */
+export const useExtractBill = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof extractBill>>,
+    TError,
+    { data: BodyType<ExtractBillBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof extractBill>>,
+  TError,
+  { data: BodyType<ExtractBillBody> },
+  TContext
+> => {
+  return useMutation(getExtractBillMutationOptions(options));
+};
+
+/**
+ * Generate a filled Solar Load Calculator Excel file from extracted bill data
+ * @summary Generate filled Excel report
+ */
+export const getGenerateExcelUrl = () => {
+  return `/api/solar/generate-excel`;
+};
+
+export const generateExcel = async (
+  extractedBillData: ExtractedBillData,
+  options?: RequestInit,
+): Promise<GenerateExcel200> => {
+  return customFetch<GenerateExcel200>(getGenerateExcelUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(extractedBillData),
+  });
+};
+
+export const getGenerateExcelMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateExcel>>,
+    TError,
+    { data: BodyType<ExtractedBillData> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateExcel>>,
+  TError,
+  { data: BodyType<ExtractedBillData> },
+  TContext
+> => {
+  const mutationKey = ["generateExcel"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateExcel>>,
+    { data: BodyType<ExtractedBillData> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateExcel(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateExcelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateExcel>>
+>;
+export type GenerateExcelMutationBody = BodyType<ExtractedBillData>;
+export type GenerateExcelMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Generate filled Excel report
+ */
+export const useGenerateExcel = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateExcel>>,
+    TError,
+    { data: BodyType<ExtractedBillData> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateExcel>>,
+  TError,
+  { data: BodyType<ExtractedBillData> },
+  TContext
+> => {
+  return useMutation(getGenerateExcelMutationOptions(options));
+};
+
+/**
+ * Returns list of previously processed bills
+ * @summary Get bill extraction history
+ */
+export const getGetBillHistoryUrl = () => {
+  return `/api/solar/history`;
+};
+
+export const getBillHistory = async (
+  options?: RequestInit,
+): Promise<BillRecord[]> => {
+  return customFetch<BillRecord[]>(getGetBillHistoryUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetBillHistoryQueryKey = () => {
+  return [`/api/solar/history`] as const;
+};
+
+export const getGetBillHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBillHistory>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getBillHistory>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetBillHistoryQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getBillHistory>>> = ({
+    signal,
+  }) => getBillHistory({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getBillHistory>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetBillHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBillHistory>>
+>;
+export type GetBillHistoryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get bill extraction history
+ */
+
+export function useGetBillHistory<
+  TData = Awaited<ReturnType<typeof getBillHistory>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getBillHistory>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetBillHistoryQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

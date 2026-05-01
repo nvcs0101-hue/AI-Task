@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: solar
+    description: Solar load calculator operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,97 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /solar/extract-bill:
+    post:
+      operationId: extractBill
+      tags: [solar]
+      summary: Extract data from electricity bill
+      description: Upload a PDF or image of an electricity bill and get structured data extracted by AI (multipart/form-data with file field)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fileName:
+                  type: string
+                  description: Name of the uploaded file (for reference)
+              required: []
+      responses:
+        "200":
+          description: Extracted bill data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExtractedBillData"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /solar/generate-excel:
+    post:
+      operationId: generateExcel
+      tags: [solar]
+      summary: Generate filled Excel report
+      description: Generate a filled Solar Load Calculator Excel file from extracted bill data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExtractedBillData"
+      responses:
+        "200":
+          description: Excel file download (binary)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  downloadUrl:
+                    type: string
+                required:
+                  - downloadUrl
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /solar/history:
+    get:
+      operationId: getBillHistory
+      tags: [solar]
+      summary: Get bill extraction history
+      description: Returns list of previously processed bills
+      responses:
+        "200":
+          description: List of bill records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BillRecord"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +127,93 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    ExtractedBillData:
+      type: object
+      properties:
+        customerName:
+          type: ["string", "null"]
+          description: Customer name from bill
+        consumerNumber:
+          type: ["string", "null"]
+          description: Consumer/account number
+        address:
+          type: ["string", "null"]
+          description: Service address
+        meterNumber:
+          type: ["string", "null"]
+          description: Meter number
+        billingMonth:
+          type: ["string", "null"]
+          description: Billing month/period (e.g. "March 2025")
+        unitsConsumed:
+          type: ["number", "null"]
+          description: Total units (kWh) consumed in billing period
+        connectedLoad:
+          type: ["number", "null"]
+          description: Sanctioned/connected load in kW
+        tariffCategory:
+          type: ["string", "null"]
+          description: Tariff category (e.g. LT-II Residential, LT-III Commercial)
+        billAmount:
+          type: ["number", "null"]
+          description: Total bill amount in INR
+        ratePerUnit:
+          type: ["number", "null"]
+          description: Effective rate per unit in INR
+        numberOfDays:
+          type: ["number", "null"]
+          description: Number of days in billing period
+        peakUnits:
+          type: ["number", "null"]
+          description: Peak hour units consumed (if applicable)
+        offPeakUnits:
+          type: ["number", "null"]
+          description: Off-peak units consumed (if applicable)
+        discom:
+          type: ["string", "null"]
+          description: Electricity distribution company (e.g. MSEDCL)
+        state:
+          type: ["string", "null"]
+          description: State (e.g. Maharashtra)
+        notes:
+          type: ["string", "null"]
+          description: Any additional notes or observations from the AI
+      required: []
+
+    BillRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        customerName:
+          type: ["string", "null"]
+        consumerNumber:
+          type: ["string", "null"]
+        billingMonth:
+          type: ["string", "null"]
+        unitsConsumed:
+          type: ["number", "null"]
+        connectedLoad:
+          type: ["number", "null"]
+        billAmount:
+          type: ["number", "null"]
+        recommendedSystemSize:
+          type: ["number", "null"]
+          description: Recommended solar system size in kW
+        estimatedAnnualSavings:
+          type: ["number", "null"]
+          description: Estimated annual savings in INR
+        createdAt:
+          type: string
+          description: ISO timestamp of when the record was created
+      required:
+        - id
+        - createdAt

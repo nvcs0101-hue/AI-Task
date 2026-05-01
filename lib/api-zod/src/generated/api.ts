@@ -14,3 +14,146 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Upload a PDF or image of an electricity bill and get structured data extracted by AI (multipart/form-data with file field)
+ * @summary Extract data from electricity bill
+ */
+export const ExtractBillBody = zod.object({
+  fileName: zod
+    .string()
+    .optional()
+    .describe("Name of the uploaded file (for reference)"),
+});
+
+export const ExtractBillResponse = zod.object({
+  customerName: zod.string().nullish().describe("Customer name from bill"),
+  consumerNumber: zod.string().nullish().describe("Consumer\/account number"),
+  address: zod.string().nullish().describe("Service address"),
+  meterNumber: zod.string().nullish().describe("Meter number"),
+  billingMonth: zod
+    .string()
+    .nullish()
+    .describe('Billing month\/period (e.g. \"March 2025\")'),
+  unitsConsumed: zod
+    .number()
+    .nullish()
+    .describe("Total units (kWh) consumed in billing period"),
+  connectedLoad: zod
+    .number()
+    .nullish()
+    .describe("Sanctioned\/connected load in kW"),
+  tariffCategory: zod
+    .string()
+    .nullish()
+    .describe("Tariff category (e.g. LT-II Residential, LT-III Commercial)"),
+  billAmount: zod.number().nullish().describe("Total bill amount in INR"),
+  ratePerUnit: zod
+    .number()
+    .nullish()
+    .describe("Effective rate per unit in INR"),
+  numberOfDays: zod
+    .number()
+    .nullish()
+    .describe("Number of days in billing period"),
+  peakUnits: zod
+    .number()
+    .nullish()
+    .describe("Peak hour units consumed (if applicable)"),
+  offPeakUnits: zod
+    .number()
+    .nullish()
+    .describe("Off-peak units consumed (if applicable)"),
+  discom: zod
+    .string()
+    .nullish()
+    .describe("Electricity distribution company (e.g. MSEDCL)"),
+  state: zod.string().nullish().describe("State (e.g. Maharashtra)"),
+  notes: zod
+    .string()
+    .nullish()
+    .describe("Any additional notes or observations from the AI"),
+});
+
+/**
+ * Generate a filled Solar Load Calculator Excel file from extracted bill data
+ * @summary Generate filled Excel report
+ */
+export const GenerateExcelBody = zod.object({
+  customerName: zod.string().nullish().describe("Customer name from bill"),
+  consumerNumber: zod.string().nullish().describe("Consumer\/account number"),
+  address: zod.string().nullish().describe("Service address"),
+  meterNumber: zod.string().nullish().describe("Meter number"),
+  billingMonth: zod
+    .string()
+    .nullish()
+    .describe('Billing month\/period (e.g. \"March 2025\")'),
+  unitsConsumed: zod
+    .number()
+    .nullish()
+    .describe("Total units (kWh) consumed in billing period"),
+  connectedLoad: zod
+    .number()
+    .nullish()
+    .describe("Sanctioned\/connected load in kW"),
+  tariffCategory: zod
+    .string()
+    .nullish()
+    .describe("Tariff category (e.g. LT-II Residential, LT-III Commercial)"),
+  billAmount: zod.number().nullish().describe("Total bill amount in INR"),
+  ratePerUnit: zod
+    .number()
+    .nullish()
+    .describe("Effective rate per unit in INR"),
+  numberOfDays: zod
+    .number()
+    .nullish()
+    .describe("Number of days in billing period"),
+  peakUnits: zod
+    .number()
+    .nullish()
+    .describe("Peak hour units consumed (if applicable)"),
+  offPeakUnits: zod
+    .number()
+    .nullish()
+    .describe("Off-peak units consumed (if applicable)"),
+  discom: zod
+    .string()
+    .nullish()
+    .describe("Electricity distribution company (e.g. MSEDCL)"),
+  state: zod.string().nullish().describe("State (e.g. Maharashtra)"),
+  notes: zod
+    .string()
+    .nullish()
+    .describe("Any additional notes or observations from the AI"),
+});
+
+export const GenerateExcelResponse = zod.object({
+  downloadUrl: zod.string(),
+});
+
+/**
+ * Returns list of previously processed bills
+ * @summary Get bill extraction history
+ */
+export const GetBillHistoryResponseItem = zod.object({
+  id: zod.number(),
+  customerName: zod.string().nullish(),
+  consumerNumber: zod.string().nullish(),
+  billingMonth: zod.string().nullish(),
+  unitsConsumed: zod.number().nullish(),
+  connectedLoad: zod.number().nullish(),
+  billAmount: zod.number().nullish(),
+  recommendedSystemSize: zod
+    .number()
+    .nullish()
+    .describe("Recommended solar system size in kW"),
+  estimatedAnnualSavings: zod
+    .number()
+    .nullish()
+    .describe("Estimated annual savings in INR"),
+  createdAt: zod
+    .string()
+    .describe("ISO timestamp of when the record was created"),
+});
+export const GetBillHistoryResponse = zod.array(GetBillHistoryResponseItem);
